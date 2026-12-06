@@ -1,0 +1,27 @@
+задание: 2.1.6
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 500315191881621C
+порт: COM5
+начало: 2026-12-07T00:11:31
+   0.000 --> boot_info
+   0.188 <-- boot_info
+   0.190 <-- dbg read_line:120 got boot_info
+   0.193 <-- err handle_command:100 unknown command: boot_info
+   2.235 --> enable
+   2.369 <-- enable
+   2.371 <-- dbg read_line:120 got enable
+   2.374 <-- inf cmd_enable:51 led on
+   4.426 --> boot_info
+   4.610 <-- boot_info
+   4.612 <-- dbg read_line:120 got boot_info
+   4.616 <-- err handle_command:100 unknown command: boot_info
+   6.666 --> disable
+   6.811 <-- disable
+   6.813 <-- dbg read_line:120 got disable
+   6.816 <-- inf cmd_disable:57 led off
+   8.835 --> boot_info
+   9.031 <-- boot_info
+   9.033 <-- dbg read_line:120 got boot_info
+   9.036 <-- err handle_command:100 unknown command: boot_info
+итог: отправлено команд 5, принято строк 15

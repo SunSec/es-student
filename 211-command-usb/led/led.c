@@ -1,16 +1,15 @@
 #include "led.h"
 #include "hardware/gpio.h"
 
-const uint LED_PIN = 25;
+/* номер вывода светодиода — внутреннее дело модуля, наружу не выносится */
+static const uint LED_PIN = 25;
 
 static bool led_state = false;
 
 void led_init(void)
 {
     // инициализируем пин светодиода и настраиваем его на выход
-    // инициализируем пин светодиода    
     gpio_init(LED_PIN);
-    // настраиваем пин светодиода на выход
     gpio_set_dir(LED_PIN, GPIO_OUT);
 
     led_set(false);
@@ -30,4 +29,9 @@ void led_toggle(void)
 bool led_is_on(void)
 {
     return led_state;
+}
+
+uint led_pin(void)
+{
+    return LED_PIN;
 }
