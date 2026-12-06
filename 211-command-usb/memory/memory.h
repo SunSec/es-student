@@ -3,3 +3,4 @@
 #include "pico/stdlib.h"
 
 void mem_info(void);
+void fw_info();

@@ -1,17 +1,14 @@
-// добавляем заголовочный файл функций ввода-вывода
 #include <stdio.h>
-
-#include "pico/stdlib.h"
-
 #include <string.h>
 
-// добавляем заголовочный файл функций работы с GPIO
+#include "pico/stdlib.h"
 #include "hardware/gpio.h"
 
 #include "led.h"
 #include "log.h"
 #include "device.h"
 #include "memory.h"
+#include "command.h"
 
 const uint BUTTON_PIN = 15;
 const uint DEBOUNCE_MS = 20;
@@ -19,19 +16,6 @@ const uint DEBOUNCE_MS = 20;
 #define LINE_SIZE 32
 char line[LINE_SIZE];
 uint line_length = 0;
-
-
-typedef void (*command_handler_t)(void);
-
-
-struct command_t
-{
-    const char *name;
-    command_handler_t handler;
-};
-
-
-#define COMMAND_COUNT (sizeof(commands) / sizeof(commands[0]))
 
 
 bool get_button_debounce(uint pin)
@@ -46,6 +30,11 @@ void cmd_mem_info(void)
     mem_info();
 }
 
+void cmd_fw_info(void)
+{
+    fw_info();
+}
+
 void cmd_ping(void)
 {
     printf("pong\n");
@@ -53,44 +42,43 @@ void cmd_ping(void)
 
 void cmd_enable(void)
 {
-        // включаем светодиод и сообщаем новое состояние
-        led_set(true);
-        LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+    led_set(true);
+    LOG_INF("led %s\n", led_is_on() ? "on" : "off");
 }
 
 void cmd_disable(void)
 {
-        // выключаем светодиод и сообщаем новое состояние
-        led_set(false);
-        LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+    led_set(false);
+    LOG_INF("led %s\n", led_is_on() ? "on" : "off");
 }
 
 void cmd_info(void)
 {
-        // печатаем паспорт устройства
-	device_info();
+    device_info();
 }
 
 void cmd_version(void)
 {
-        // печатаем строку журнала о версии прошивки
-        log_version();
+    log_version();
 }
 
 
 const struct command_t commands[] = {
-    { "enable", cmd_enable },
+    { "enable",  cmd_enable  },
     { "disable", cmd_disable },
-    { "info", cmd_info },
+    { "info",    cmd_info    },
     { "version", cmd_version },
-    { "ping", cmd_ping },
+    { "ping",    cmd_ping    },
     { "mem_info", cmd_mem_info },
+    { "fw_info", cmd_fw_info },
 };
+
+const uint command_count = sizeof(commands) / sizeof(commands[0]);
 
 
 void handle_command(const char *command)
 {
-    for (uint i = 0; i < COMMAND_COUNT; i++)
+    for (uint i = 0; i < command_count; i++)
     {
         if (strcmp(command, commands[i].name) == 0)
         {
@@ -102,6 +90,7 @@ void handle_command(const char *command)
             return;
         }
     }
+
     LOG_ERR("unknown command: %s\n", command);
 }
 
@@ -139,43 +128,30 @@ void read_line(void)
 }
 
 
-int main()
-{   
-    // включаем стандартный ввод-вывод
+int main(void)
+{
     stdio_init_all();
 
-    // инициализируем пин светодиода    
     led_init();
 
-    // инициализируем пин кнопки    
     gpio_init(BUTTON_PIN);
-    // настраиваем пин кнопки на вход    
     gpio_set_dir(BUTTON_PIN, GPIO_IN);
-    // подтягиваем кнопку к питанию
     gpio_pull_up(BUTTON_PIN);
 
-    // объявляем переменные
-    bool led = false;
     bool previous = false;
 
     while (1)
     {
-        // читаем состояние пина кнопки с задержкой
         bool current = get_button_debounce(BUTTON_PIN);
 
-        // проверяем, нужно ли переключить светодиод
         if (previous == true && current == false)
         {
             led_toggle();
             LOG_INF("led %s\n", led_is_on() ? "on" : "off");
         }
 
-        // запоминаем текущее состояние пина кнопки, как предыдущее
         previous = current;
 
         read_line();
-
-        //LOG_DBG("got %c\n", command);
-        // handle_command(command);
     }
 }

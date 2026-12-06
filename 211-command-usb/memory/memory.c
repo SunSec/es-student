@@ -1,99 +1,106 @@
-#include "stdio.h"                      // ради printf()
-#include "stdint.h"                     // ради uintptr_t
-#include "hardware/regs/addressmap.h"   // XIP_BASE, SRAM_BASE/SRAM_END, ROM_BASE
-#include "pico/stdlib.h"                // PICO_FLASH_SIZE_BYTES
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
 
-extern char __flash_binary_start;
-extern char __flash_binary_end;
-extern char __boot2_start__;
-extern char __boot2_end__;
-extern char __etext;
-extern char __data_start__;
-extern char __data_end__;
-extern char __bss_start__;
-extern char __bss_end__;
-extern char __HeapLimit;
-extern char __StackTop;
+#include "pico/stdlib.h"
+#include "command.h"
+#include "device.h"
 
-/* В некоторых версиях pico-sdk в addressmap.h нет ROM_END.
-   Boot ROM RP2040 занимает 16 KiB от ROM_BASE. */
-#ifndef ROM_END
-#define ROM_END (ROM_BASE + 0x4000)
-#endif
+/* main объявлен в main.c, заголовка у него нет */
+int main(void);
+
+/* .data: есть начальное значение, хранится во флеше и копируется в ОЗУ */
+uint32_t data_variable = 100;
+
+/* .bss: начального значения нет, в образе не занимает байт */
+uint32_t bss_variable;
 
 
-static void row(const char *name, uintptr_t start, uintptr_t end)
+static void print_code(const char *name, uintptr_t raw)
 {
-    printf("%-10s 0x%08x 0x%08x %8u\n",
-           name, (unsigned)start, (unsigned)end, (unsigned)(end - start));
+    /* младший разряд — признак Thumb, для чтения его надо сбросить */
+    uintptr_t addr = raw & ~1u;
+    uint16_t code = *(uint16_t *)addr;
+
+    printf("%-16s 0x%08x  0x%04x\n",
+           name, (unsigned)raw, (unsigned)code);
 }
 
 
-void mem_info(void)
+void fw_info(void)
 {
-    printf("area       start      end        size\n");
+    /* при каждом вызове обе переменные растут на единицу */
+    data_variable++;
+    bss_variable++;
 
-    /* ---------- физические банки МК ---------- */
-    row("flash", XIP_BASE, XIP_BASE + PICO_FLASH_SIZE_BYTES);
-    row("sram",  SRAM_BASE, SRAM_END);
-    row("rom",   ROM_BASE,  ROM_END);
+    printf("object          address     value\n");
 
-    /* ---------- образ прошивки во флеше ---------- */
-    uintptr_t image_start = (uintptr_t)&__flash_binary_start;
-    uintptr_t image_end   = (uintptr_t)&__flash_binary_end;
-    row("image", image_start, image_end);
-    row("free",  image_end, XIP_BASE + PICO_FLASH_SIZE_BYTES);
+    /* адрес с признаком Thumb и первые два байта по сброшенному адресу */
+    print_code("main",    (uintptr_t)main);
+    print_code("fw_info", (uintptr_t)fw_info);
 
-    /* ---------- секции образа ---------- */
-    uintptr_t boot2_start = (uintptr_t)&__boot2_start__;
-    uintptr_t boot2_end   = (uintptr_t)&__boot2_end__;
-    row("boot2", boot2_start, boot2_end);
+    /* адрес массива команд */
+    printf("%-16s 0x%08x\n",
+           "commands", (unsigned)(uintptr_t)commands);
 
-    uintptr_t text_start = boot2_end;
-    uintptr_t text_end   = (uintptr_t)&__etext;        // == LOADADDR(.data)
-    row("text", text_start, text_end);
+    /* имя команды и адрес обработчика */
+    for (uint i = 0; i < command_count; i++)
+    {
+        printf("- %-14s 0x%08x\n",
+               commands[i].name,
+               (unsigned)(uintptr_t)commands[i].handler);
+    }
 
-    /* .data: два адреса — хранение во флеше и работа в ОЗУ */
-    uintptr_t data_ram_start = (uintptr_t)&__data_start__;
-    uintptr_t data_ram_end   = (uintptr_t)&__data_end__;
-    uintptr_t data_size      = data_ram_end - data_ram_start;
-    row("data flash", text_end,       text_end + data_size);
-    row("data ram",   data_ram_start, data_ram_end);
+    /* строки паспорта из device.h: имя строки уже адрес */
+    printf("%-16s 0x%08x  %s\n",
+           "DEVICE_PROJECT",
+           (unsigned)(uintptr_t)DEVICE_PROJECT,
+           DEVICE_PROJECT);
 
-    /* .bss */
-    uintptr_t bss_start = (uintptr_t)&__bss_start__;
-    uintptr_t bss_end   = (uintptr_t)&__bss_end__;
-    row("bss", bss_start, bss_end);
+    printf("%-16s 0x%08x  %s\n",
+           "DEVICE_BOARD",
+           (unsigned)(uintptr_t)DEVICE_BOARD,
+           DEVICE_BOARD);
 
-    /* куча */
-    uintptr_t heap_end = (uintptr_t)&__HeapLimit;
-    row("heap", bss_end, heap_end);
+    /* .data и .bss */
+    printf("%-16s 0x%08x  %u\n",
+           "data_variable",
+           (unsigned)(uintptr_t)&data_variable,
+           (unsigned)data_variable);
 
-    /* стек: ровно 2 КБ, вершина = конец SCRATCH_Y = __StackTop */
-    uintptr_t stack_top    = (uintptr_t)&__StackTop;
-    uintptr_t stack_bottom = stack_top - 2048;
-    row("stack", stack_bottom, stack_top);
+    printf("%-16s 0x%08x  %u\n",
+           "bss_variable",
+           (unsigned)(uintptr_t)&bss_variable,
+           (unsigned)bss_variable);
 
-    /* ---------- итог ---------- */
-    uintptr_t boot2_size = boot2_end - boot2_start;
-    uintptr_t text_size  = text_end  - text_start;
-    uintptr_t bss_size   = bss_end   - bss_start;
-    uintptr_t heap_size  = heap_end  - bss_end;
-    uintptr_t stack_size = stack_top - stack_bottom;
+    /* стек и куча */
+    uint32_t stack_variable = 1946;
+    uint32_t *heap_variable = malloc(sizeof(uint32_t));
 
-    uintptr_t flash_image = boot2_size + text_size + data_size;
-    uintptr_t flash_free  = PICO_FLASH_SIZE_BYTES - flash_image;
-    uintptr_t ram_used    = data_size + bss_size;
+    if (heap_variable != NULL)
+    {
+        *heap_variable = 1951;
+    }
 
-    printf("total\n");
-    printf("  %-12s%8u = boot2 %u + text %u + data %u\n",
-           "flash image", (unsigned)flash_image,
-           (unsigned)boot2_size, (unsigned)text_size, (unsigned)data_size);
-    printf("  %-12s%8u of %u\n",
-           "flash free", (unsigned)flash_free, (unsigned)PICO_FLASH_SIZE_BYTES);
-    printf("  %-12s%8u = data %u + bss %u\n",
-           "ram used", (unsigned)ram_used,
-           (unsigned)data_size, (unsigned)bss_size);
-    printf("  %-12s%8u for heap and %u for stack\n",
-           "ram free", (unsigned)heap_size, (unsigned)stack_size);
+    printf("%-16s 0x%08x  %u\n",
+           "stack_variable",
+           (unsigned)(uintptr_t)&stack_variable,
+           (unsigned)stack_variable);
+
+    if (heap_variable != NULL)
+    {
+        /* печатаем адрес блока, а не адрес указателя */
+        printf("%-16s 0x%08x  %u\n",
+               "heap_variable",
+               (unsigned)(uintptr_t)heap_variable,
+               (unsigned)*heap_variable);
+    }
+    else
+    {
+        printf("%-16s 0x%08x  NULL\n",
+               "heap_variable", 0u);
+    }
+
+    /* блок нужно вернуть куче */
+    free(heap_variable);
 }
