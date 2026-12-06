@@ -40,6 +40,11 @@ void cmd_ping(void)
     printf("pong\n");
 }
 
+void cmd_dev_info(void)
+{
+    dev_info();
+}
+
 void cmd_enable(void)
 {
     led_set(true);
@@ -64,13 +69,14 @@ void cmd_version(void)
 
 
 const struct command_t commands[] = {
-    { "enable",  cmd_enable  },
-    { "disable", cmd_disable },
-    { "info",    cmd_info    },
-    { "version", cmd_version },
-    { "ping",    cmd_ping    },
+    { "enable",   cmd_enable   },
+    { "disable",  cmd_disable  },
+    { "info",     cmd_info     },
+    { "dev_info", cmd_dev_info },
+    { "version",  cmd_version  },
+    { "ping",     cmd_ping     },
     { "mem_info", cmd_mem_info },
-    { "fw_info", cmd_fw_info },
+    { "fw_info",  cmd_fw_info  },
 };
 
 const uint command_count = sizeof(commands) / sizeof(commands[0]);
