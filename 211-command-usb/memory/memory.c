@@ -122,8 +122,17 @@ void fw_info(void)
 
     printf("object          address     value\n");
 
-    print_code("main",    (uintptr_t)main);
-    print_code("fw_info", (uintptr_t)fw_info);
+    /* маска & ~1u — у каждого адреса функции отдельно */
+    uintptr_t main_addr    = (uintptr_t)main    & ~1u;
+    uintptr_t fw_info_addr = (uintptr_t)fw_info & ~1u;
+
+    uint16_t main_code    = *(uint16_t *)main_addr;
+    uint16_t fw_info_code = *(uint16_t *)fw_info_addr;
+
+    printf("%-16s 0x%08x  0x%04x\n",
+           "main",    (unsigned)(uintptr_t)main,    (unsigned)main_code);
+    printf("%-16s 0x%08x  0x%04x\n",
+           "fw_info", (unsigned)(uintptr_t)fw_info, (unsigned)fw_info_code);
 
     printf("%-16s 0x%08x\n",
            "commands", (unsigned)(uintptr_t)commands);
