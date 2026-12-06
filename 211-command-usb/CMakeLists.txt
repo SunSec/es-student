@@ -26,21 +26,13 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     DEVICE_BOARD="${PICO_BOARD}"
 )
 
+# все пути поиска заголовков — в одном месте
 target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}            # command.h лежит в корне
     ${CMAKE_CURRENT_SOURCE_DIR}/led
-)
-
-target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/logging
-)
-
-target_include_directories(${PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/memory
-)
-
-
-target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/device
+    ${CMAKE_CURRENT_SOURCE_DIR}/memory
 )
 
 pico_set_linker_script(${PROJECT_NAME}
