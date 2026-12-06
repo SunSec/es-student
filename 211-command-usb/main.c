@@ -30,6 +30,11 @@ void cmd_mem_info(void)
     mem_info();
 }
 
+void cmd_boot_info(void)
+{
+    boot_info();
+}
+
 void cmd_fw_info(void)
 {
     fw_info();
@@ -77,6 +82,7 @@ const struct command_t commands[] = {
     { "ping",     cmd_ping     },
     { "mem_info", cmd_mem_info },
     { "fw_info",  cmd_fw_info  },
+    { "boot_info", cmd_boot_info },
 };
 
 const uint command_count = sizeof(commands) / sizeof(commands[0]);

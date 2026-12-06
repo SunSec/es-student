@@ -4,8 +4,10 @@
 
 #include "pico/stdlib.h"
 #include "hardware/regs/addressmap.h"
+#include "hardware/gpio.h"
 #include "command.h"
 #include "device.h"
+#include "led.h"
 
 /* main объявлен в main.c, заголовка у него нет */
 int main(void);
@@ -105,16 +107,6 @@ void mem_info(void)
 
 /* ====================== fw_info ====================== */
 
-static void print_code(const char *name, uintptr_t raw)
-{
-    uintptr_t addr = raw & ~1u;
-    uint16_t code = *(uint16_t *)addr;
-
-    printf("%-16s 0x%08x  0x%04x\n",
-           name, (unsigned)raw, (unsigned)code);
-}
-
-
 void fw_info(void)
 {
     data_variable++;
@@ -122,7 +114,8 @@ void fw_info(void)
 
     printf("object          address     value\n");
 
-    /* маска & ~1u — у каждого адреса функции отдельно */
+    /* маска & ~1u применяется к КАЖДОМУ адресу функции отдельно:
+       по нечётному адресу ядро уйдёт в HardFault. */
     uintptr_t main_addr    = (uintptr_t)main    & ~1u;
     uintptr_t fw_info_addr = (uintptr_t)fw_info & ~1u;
 
@@ -191,4 +184,32 @@ void fw_info(void)
     }
 
     free(heap_variable);
+}
+
+
+/* ====================== boot_info ====================== */
+
+void boot_info(void)
+{
+    /* таблица векторов: 0x10000100 — сразу за 256-байтным загрузчиком boot2 */
+    const uint32_t *vectors = (const uint32_t *)0x10000100u;
+
+    uint32_t stack_top     = vectors[0];
+    uint32_t reset_handler = vectors[1];
+    uint32_t reset_even    = reset_handler & ~1u;
+
+    /* GPIO_IN блока SIO: volatile, потому что значение меняет аппаратура */
+    volatile uint32_t *gpio_in = (volatile uint32_t *)0xd0000004u;
+
+    /* разряд светодиода: сдвиг подводит его к младшему, маска отрезает прочее */
+    uint32_t level     = (*gpio_in >> led_pin()) & 1u;
+    uint32_t sdk_level = gpio_get(led_pin());
+
+    printf("vector table   0x%08x\n", (unsigned)0x10000100u);
+    printf("  stack top    0x%08x\n", (unsigned)stack_top);
+    printf("  reset        0x%08x\n", (unsigned)reset_handler);
+    printf("  reset (even) 0x%08x\n", (unsigned)reset_even);
+    printf("gpio in        0x%08x\n", (unsigned)0xd0000004u);
+    printf("  led bit      %u\n", (unsigned)level);
+    printf("  gpio_get     %u\n", (unsigned)sdk_level);
 }
