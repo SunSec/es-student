@@ -14,6 +14,21 @@
 const uint BUTTON_PIN = 15;
 const uint DEBOUNCE_MS = 20;
 
+const uint BLINK_HALF_PERIOD_MS = 500;
+
+uint64_t last_toggle_us = 0;
+
+void blink(void)
+{
+    uint64_t now_us = time_us_64();
+
+    if (now_us - last_toggle_us >= BLINK_HALF_PERIOD_MS * 1000)
+    {
+        last_toggle_us = now_us;
+        led_toggle();
+    }
+}
+
 #define LINE_SIZE 32
 char line[LINE_SIZE];
 uint line_length = 0;
@@ -24,6 +39,11 @@ bool get_button_debounce(uint pin)
     bool state = gpio_get(pin);
     sleep_ms(DEBOUNCE_MS);
     return state && gpio_get(pin);
+}
+
+void cmd_uptime(void)
+{
+    uptime();
 }
 
 void cmd_clk_info(void)
@@ -90,6 +110,7 @@ const struct command_t commands[] = {
     { "fw_info",  cmd_fw_info  },
     { "boot_info", cmd_boot_info },
     { "clk_info", cmd_clk_info },
+    { "uptime", cmd_uptime },
 };
 
 const uint command_count = sizeof(commands) / sizeof(commands[0]);
@@ -170,7 +191,8 @@ int main(void)
         }
 
         previous = current;
-
+	blink();
         read_line();
+
     }
 }
