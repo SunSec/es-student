@@ -41,14 +41,14 @@ bool get_button_debounce(uint pin)
     return state && gpio_get(pin);
 }
 
-void cmd_mem_info (void)
+void cmd_mem_info(void)
 {
-    printf("pong\n");
+    mem_info();
 }
 
 void cmd_ping(void)
 {
-    mem_info();
+    printf("pong\n");
 }
 
 void cmd_enable(void)
