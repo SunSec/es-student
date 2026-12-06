@@ -70,26 +70,23 @@ void mem_info(void)
     /* ---------- итог ---------- */
     uintptr_t boot2_size = boot2_end - boot2_start;
     uintptr_t text_size  = text_end  - text_start;
-    uintptr_t image_size = image_end - image_start;
+    uintptr_t data_size  = data_ram_end - data_ram_start;
+    uintptr_t bss_size   = bss_end   - bss_start;
+    uintptr_t heap_size  = heap_end  - bss_end;
+    uintptr_t stack_size = stack_top - stack_bottom;
 
-    printf("image: boot2 %u + text %u + data %u = %u bytes (bin size %u)\n",
-           (unsigned)boot2_size,
-           (unsigned)text_size,
-           (unsigned)data_size,
-           (unsigned)(boot2_size + text_size + data_size),
-           (unsigned)image_size);
+    uintptr_t flash_image = boot2_size + text_size + data_size;
+    uintptr_t flash_free  = PICO_FLASH_SIZE_BYTES - flash_image;
+    uintptr_t ram_used    = data_size + bss_size;
 
-    printf("flash: used %u of %u, free %u bytes\n",
-           (unsigned)image_size,
-           (unsigned)PICO_FLASH_SIZE_BYTES,
-           (unsigned)(PICO_FLASH_SIZE_BYTES - image_size));
-
-    uintptr_t ram_used   = data_size + (bss_end - bss_start);
-    uintptr_t heap_size  = heap_end    - bss_end;
-    uintptr_t stack_size = stack_top   - stack_bottom;
-    printf("ram: used %u, free %u (heap %u + stack %u) bytes\n",
-           (unsigned)ram_used,
-           (unsigned)(heap_size + stack_size),
-           (unsigned)heap_size,
-           (unsigned)stack_size);
+    printf("total\n");
+    printf("  %-12s%8u = boot2 %u + text %u + data %u\n",
+           "flash image", (unsigned)flash_image,
+           (unsigned)boot2_size, (unsigned)text_size, (unsigned)data_size);
+    printf("  %-12s%8u of %u\n",
+           "flash free", (unsigned)flash_free, (unsigned)PICO_FLASH_SIZE_BYTES);
+    printf("  %-12s%8u = data %u + bss %u\n",
+           "ram used", (unsigned)ram_used, (unsigned)data_size, (unsigned)bss_size);
+    printf("  %-12s%8u for heap and %u for stack\n",
+           "ram free", (unsigned)heap_size, (unsigned)stack_size);
 }
