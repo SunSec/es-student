@@ -1,0 +1,84 @@
+задание: 2.2.5
+проект: 221-command-time
+устройство: 2e8a:000a
+серийный номер: 500315191881621C
+порт: COM5
+начало: 2026-12-08T01:22:47
+   0.000 --> clk_info
+   0.002 <-- clk_info
+   0.004 <-- dbg read_line:187 got clk_info
+   0.006 <-- signal     set_khz measured_khz
+   0.008 <-- clk_ref      12000        12001
+   0.010 <-- clk_sys     125000       125001
+   0.012 <-- clk_peri    125000       125000
+   0.016 <-- clk_usb      48000        48000
+   0.019 <-- clk_adc      48000        48000
+   0.020 <-- rosc             -         5535
+   1.040 --> main_time_reset
+   1.041 <-- main_time_reset
+   1.042 <-- dbg read_line:187 got main_time_reset
+   1.043 <-- max reset
+   3.079 --> main_time_exec
+   3.080 <-- main_time_exec
+   3.081 <-- dbg read_line:187 got main_time_exec
+   3.083 <-- iteration avg 2.54 us, max 286 us
+   4.119 --> calc_pi
+   4.120 <-- calc_pi
+   4.121 <-- dbg read_line:187 got calc_pi
+   8.819 <-- pi: 3.14159165
+   8.820 <-- time: 4698 ms
+  10.245 --> clk_sys_low
+  10.246 <-- clk_sys_low
+  10.248 <-- dbg read_line:187 got clk_sys_low
+  10.250 <-- inf clk_sys_set:49 clk_sys 62500 kHz
+  11.273 --> clk_info
+  11.274 <-- clk_info
+  11.276 <-- dbg read_line:187 got clk_info
+  11.278 <-- signal     set_khz measured_khz
+  11.280 <-- clk_ref      12000        12001
+  11.282 <-- clk_sys      62500        62500
+  11.284 <-- clk_peri     48000        48000
+  11.286 <-- clk_usb      48000        48000
+  11.288 <-- clk_adc      48000        48000
+  11.290 <-- rosc             -         5545
+  12.299 --> uptime
+  12.300 <-- uptime
+  12.302 <-- dbg read_line:187 got uptime
+  12.303 <-- uptime: 27611 ms
+  14.337 --> uptime
+  14.338 <-- uptime
+  14.340 <-- dbg read_line:187 got uptime
+  14.341 <-- uptime: 29649 ms
+  15.367 --> main_time_reset
+  15.369 <-- main_time_reset
+  15.370 <-- dbg read_line:187 got main_time_reset
+  15.371 <-- max reset
+  17.401 --> main_time_exec
+  17.403 <-- main_time_exec
+  17.405 <-- dbg read_line:187 got main_time_exec
+  17.408 <-- iteration avg 5.18 us, max 487 us
+  18.428 --> calc_pi
+  18.429 <-- calc_pi
+  18.430 <-- dbg read_line:187 got calc_pi
+  27.827 <-- pi: 3.14159165
+  27.827 <-- time: 9397 ms
+  29.471 --> clk_sys_default
+  29.472 <-- clk_sys_default
+  29.475 <-- dbg read_line:187 got clk_sys_default
+  29.477 <-- inf clk_sys_set:49 clk_sys 125000 kHz
+  30.498 --> clk_info
+  30.499 <-- clk_info
+  30.500 <-- dbg read_line:187 got clk_info
+  30.502 <-- signal     set_khz measured_khz
+  30.503 <-- clk_ref      12000        12001
+  30.504 <-- clk_sys     125000       125000
+  30.506 <-- clk_peri     48000        48000
+  30.507 <-- clk_usb      48000        48000
+  30.508 <-- clk_adc      48000        48000
+  30.509 <-- rosc             -         5538
+  31.528 --> calc_pi
+  31.528 <-- calc_pi
+  31.529 <-- dbg read_line:187 got calc_pi
+  36.227 <-- pi: 3.14159165
+  36.228 <-- time: 4698 ms
+итог: отправлено команд 14, принято строк 63
