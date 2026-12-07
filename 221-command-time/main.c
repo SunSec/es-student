@@ -9,6 +9,7 @@
 #include "memory.h"
 #include "command.h"
 #include "clock.h"
+#include "profiling.h"
 
 const uint BLINK_HALF_PERIOD_MS = 500;
 
@@ -105,18 +106,33 @@ void cmd_version(void)
     log_version();
 }
 
+void cmd_main_time_exec(void)
+{
+    printf("iteration avg %.2f us, max %u us\n",
+           profiling_avg_us(),
+           (unsigned)profiling_max_us());
+}
+
+void cmd_main_time_reset(void)
+{
+    profiling_reset_max();
+    printf("max reset\n");
+}
+
 
 const struct command_t commands[] = {
-    { "info",      cmd_info      },
-    { "dev_info",  cmd_dev_info  },
-    { "version",   cmd_version   },
-    { "ping",      cmd_ping      },
-    { "mem_info",  cmd_mem_info  },
-    { "fw_info",   cmd_fw_info   },
-    { "boot_info", cmd_boot_info },
-    { "clk_info",  cmd_clk_info  },
-    { "uptime",    cmd_uptime    },
-    { "calc_pi",   cmd_calc_pi   },
+    { "info",           cmd_info           },
+    { "dev_info",       cmd_dev_info       },
+    { "version",        cmd_version        },
+    { "ping",           cmd_ping           },
+    { "mem_info",       cmd_mem_info       },
+    { "fw_info",        cmd_fw_info        },
+    { "boot_info",      cmd_boot_info      },
+    { "clk_info",       cmd_clk_info       },
+    { "uptime",         cmd_uptime         },
+    { "calc_pi",        cmd_calc_pi        },
+    { "main_time_exec", cmd_main_time_exec },
+    { "main_time_reset", cmd_main_time_reset },
 };
 
 const uint command_count = sizeof(commands) / sizeof(commands[0]);
@@ -180,8 +196,12 @@ int main(void)
 
     led_init();
 
+    profiling_init();
+
     while (1)
     {
+        profiling_iteration();
+
         blink();
 
         read_line();
